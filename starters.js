@@ -1,7 +1,6 @@
 
 document.addEventListener("DOMContentLoaded", function () {
 
-    // Starter Pokemon for all 8 regions
     const starterPokemon = {
         Kanto: [
             { name: "Bulbasaur", id: 1, type: "Grass / Poison" },
@@ -45,19 +44,20 @@ document.addEventListener("DOMContentLoaded", function () {
         ]
     };
 
-    // Get HTML elements
     const region = localStorage.getItem("selectedRegion");
 
     const starterGrid = document.getElementById("starterGrid");
     const regionHeading = document.getElementById("regionHeading");
     const regionSubtitle = document.getElementById("regionSubtitle");
-    const selectedStarterText = document.getElementById("selectedStarterText");
+    const selectedStarterText =
+        document.getElementById("selectedStarterText");
+
     const continueBtn = document.getElementById("continueBtn");
     const backBtn = document.getElementById("backBtn");
 
     let selectedStarter = null;
 
-    // Check that all required HTML elements exist
+    // Check required HTML elements
     if (
         !starterGrid ||
         !regionHeading ||
@@ -66,51 +66,63 @@ document.addEventListener("DOMContentLoaded", function () {
         !continueBtn ||
         !backBtn
     ) {
-        console.error("One or more required HTML elements are missing.");
+        console.error("Required HTML elements are missing.");
         return;
     }
 
     // Back button
     backBtn.addEventListener("click", function () {
-        window.location.href = "index.html";
+        window.location.href = "./index.html";
     });
 
-    // Check selected region
+    // Check region
     if (!region || !starterPokemon[region]) {
         regionHeading.textContent = "No Region Selected";
         regionSubtitle.textContent =
             "Please go back and select a region first.";
+
         starterGrid.textContent = "No starter Pokemon available.";
         continueBtn.disabled = true;
         return;
     }
 
-    // Display region heading
     regionHeading.textContent = region + " Region";
-
     regionSubtitle.textContent =
         "Choose your starter Pokemon from " + region + "!";
 
-    // Display starter Pokemon cards
     starterGrid.innerHTML = "";
 
+    // Create starter cards
     starterPokemon[region].forEach(function (pokemon) {
 
         const card = document.createElement("div");
         card.className = "starter-card";
 
-        // Pokemon image
-        const image = document.createElement("img");
+        // Create interactive 3D model
+        const model = document.createElement("model-viewer");
 
-        image.src =
-            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/" +
-            pokemon.id + ".png";
+        model.setAttribute(
+            "src",
+            "https://raw.githubusercontent.com/Pokemon-3D-api/assets/main/models/opt/regular/" +
+            pokemon.id + ".glb"
+        );
 
-        image.alt = pokemon.name;
+        model.setAttribute("alt", pokemon.name + " 3D model");
+        model.setAttribute("camera-controls", "");
+        model.setAttribute("auto-rotate", "");
+        model.setAttribute("shadow-intensity", "1");
+        model.setAttribute("exposure", "1");
+        model.setAttribute("loading", "lazy");
+        model.setAttribute("interaction-prompt", "auto");
 
-        image.onerror = function () {
-            this.style.display = "none";
-        };
+        // Show message if model cannot load
+        model.addEventListener("error", function () {
+            model.replaceWith(
+                Object.assign(document.createElement("p"), {
+                    textContent: "3D model unavailable"
+                })
+            );
+        });
 
         // Pokemon name
         const name = document.createElement("h3");
@@ -120,17 +132,18 @@ document.addEventListener("DOMContentLoaded", function () {
         const type = document.createElement("p");
         type.textContent = "Type: " + pokemon.type;
 
-        // Add elements to card
-        card.appendChild(image);
+        card.appendChild(model);
         card.appendChild(name);
         card.appendChild(type);
 
         // Select Pokemon
         card.addEventListener("click", function () {
 
-            document.querySelectorAll(".starter-card").forEach(function (item) {
-                item.classList.remove("selected");
-            });
+            document.querySelectorAll(".starter-card").forEach(
+                function (item) {
+                    item.classList.remove("selected");
+                }
+            );
 
             card.classList.add("selected");
 
@@ -161,7 +174,6 @@ document.addEventListener("DOMContentLoaded", function () {
             "Congratulations! You selected " +
             selectedStarter.name + " from " + region + "!"
         );
-
     });
 
 });
