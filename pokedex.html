@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Pokédex Registered - PokéClash-Arena</title>
+    <title>Pokédex Entry - PokéClash-Arena</title>
 
     <link rel="stylesheet" href="style.css">
     <link rel="stylesheet" href="pokedex.css">
@@ -11,51 +11,52 @@
 <body>
 
     <header class="navbar">
-        <h1>⚡ PokéClash-Arena</h1>
-        <span>POKÉDEX ENTRY</span>
+        <div class="nav-brand">
+            <h1>⚡ PokéClash-Arena</h1>
+            <span>POKÉDEX ENTRY</span>
+        </div>
     </header>
 
     <main class="container pokedex-container">
 
-        <div class="registration-badge">✓ REGISTERED IN POKÉDEX</div>
+        <h2>Pokédex Registration</h2>
+        <p class="subtitle">Your starter has been recorded in your Trainer Pokédex.</p>
 
-        <div class="pokedex-card" id="pokedexCard">
-            <div class="dex-header">
-                <span class="dex-number" id="dexNumber">#000</span>
-                <span class="dex-region" id="dexRegion">Region</span>
+        <section class="pokedex-card" aria-live="polite">
+            <div class="dex-meta">
+                <span id="dexNumber">#000</span>
+                <span id="dexRegion">Region</span>
             </div>
 
-            <div class="dex-image-wrap">
-                <img id="dexImage" src="" alt="Registered Pokémon">
+            <div class="dex-artwork-wrap">
+                <img id="dexImage" alt="Registered Pokémon">
             </div>
 
-            <h2 id="dexName">Pokémon</h2>
-            <p class="dex-type" id="dexType">Type</p>
+            <h3 id="dexName">Pokémon</h3>
+            <p id="dexType" class="dex-type">Type: Unknown</p>
 
-            <p class="dex-message" id="dexMessage">
-                This Pokémon has been registered in your Pokédex!
-            </p>
+            <p id="dexMessage" class="dex-message"></p>
 
-            <button id="speakBtn" class="speak-btn" type="button">
-                🔊 PLAY VOICE
-            </button>
-        </div>
+            <div class="partner-warning" role="alert">
+                <strong>⚠️ Final Choice:</strong> Your starter partner cannot be changed once you continue to Trainer Setup.
+            </div>
 
-        <div class="starter-buttons">
-            <button id="backToStartersBtn" class="back-btn" type="button">
-                ← CHANGE STARTER
-            </button>
-
-            <button id="startJourneyBtn" type="button">
-                CONTINUE TO ARENA →
-            </button>
-        </div>
+            <div class="dex-actions">
+                <button id="speakBtn" class="voice-btn" type="button">
+                    🔊 PLAY VOICE
+                </button>
+                <button id="backToStartersBtn" class="back-btn" type="button">
+                    ← CHANGE STARTER
+                </button>
+                <button id="startJourneyBtn" class="primary-btn" type="button">
+                    CHOOSE AVATAR →
+                </button>
+            </div>
+        </section>
 
     </main>
 
     <script src="pokedex.js"></script>
-    <script src="pokedex.js"></script>
     <script src="audio.js"></script>
-
 </body>
 </html>
