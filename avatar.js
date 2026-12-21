@@ -1,46 +1,15 @@
 document.addEventListener("DOMContentLoaded", function () {
     const selectedRegion = localStorage.getItem("selectedRegion");
     const savedStarter = localStorage.getItem("selectedStarter");
+    const isPartnerLocked = localStorage.getItem("partnerLocked") === "true";
 
-    // Soft guard: only redirect if user skipped straight here with zero prior data
-    // (if testing avatar.html directly in a fresh tab, it still lets you preview)
     const avatars = [
-        {
-            id: "ace_blaze",
-            name: "Ace Blaze",
-            role: "Aggressive Battler",
-            emoji: "🔥"
-        },
-        {
-            id: "aqua_tactician",
-            name: "Aqua Tactician",
-            role: "Calm Strategist",
-            emoji: "💧"
-        },
-        {
-            id: "leaf_ranger",
-            name: "Leaf Ranger",
-            role: "Balanced Explorer",
-            emoji: "🌿"
-        },
-        {
-            id: "volt_striker",
-            name: "Volt Striker",
-            role: "Speed Specialist",
-            emoji: "⚡"
-        },
-        {
-            id: "shadow_mystic",
-            name: "Shadow Mystic",
-            role: "Mind-Game Expert",
-            emoji: "🌙"
-        },
-        {
-            id: "aurora_champ",
-            name: "Aurora Champ",
-            role: "Rising Legend",
-            emoji: "🌟"
-        }
+        { id: "ace_blaze", name: "Ace Blaze", role: "Aggressive Battler", emoji: "🔥" },
+        { id: "aqua_tactician", name: "Aqua Tactician", role: "Calm Strategist", emoji: "💧" },
+        { id: "leaf_ranger", name: "Leaf Ranger", role: "Balanced Explorer", emoji: "🌿" },
+        { id: "volt_striker", name: "Volt Striker", role: "Speed Specialist", emoji: "⚡" },
+        { id: "shadow_mystic", name: "Shadow Mystic", role: "Mind-Game Expert", emoji: "🌙" },
+        { id: "aurora_champ", name: "Aurora Champ", role: "Rising Legend", emoji: "🌟" }
     ];
 
     const avatarGrid = document.getElementById("avatarGrid");
@@ -150,9 +119,11 @@ document.addEventListener("DOMContentLoaded", function () {
 
         localStorage.setItem("trainerName", trainerName);
         localStorage.setItem("selectedAvatar", JSON.stringify(selectedAvatar));
+        if (!isPartnerLocked && savedStarter) {
+            localStorage.setItem("partnerLocked", "true");
+        }
 
         alert(`Welcome, ${trainerName}! Avatar set to ${selectedAvatar.name}.`);
-        // Next step: window.location.href = "team.html";
     });
 
     renderAvatars();
