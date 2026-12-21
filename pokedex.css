@@ -1,0 +1,154 @@
+.pokedex-container {
+    max-width: 600px;
+}
+
+.registration-badge {
+    display: inline-block;
+    padding: 8px 20px;
+    margin-bottom: 24px;
+    border-radius: 30px;
+    background: rgba(255, 202, 69, 0.15);
+    border: 1.5px solid #ffca45;
+    color: #ffcf55;
+    font-size: 13px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    animation: popIn 0.5s ease;
+}
+
+.pokedex-card {
+    padding: 30px 25px 35px;
+    border: 3px solid #ffca45;
+    border-radius: 22px;
+    background: linear-gradient(145deg, #214068, #0e1e38);
+    box-shadow: 0 0 35px rgba(255, 202, 69, 0.25);
+    margin-bottom: 30px;
+    animation: slideUp 0.6s ease;
+}
+
+.dex-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.dex-number {
+    font-size: 20px;
+    font-weight: bold;
+    color: #ffcf55;
+    letter-spacing: 1px;
+}
+
+.dex-region {
+    padding: 5px 14px;
+    border-radius: 20px;
+    background: rgba(169, 201, 245, 0.15);
+    border: 1px solid #42618d;
+    color: #a9c9f5;
+    font-size: 13px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+
+.dex-image-wrap {
+    width: 220px;
+    height: 220px;
+    margin: 0 auto 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(255, 202, 69, 0.2), transparent 70%);
+}
+
+.dex-image-wrap img {
+    width: 200px;
+    height: 200px;
+    object-fit: contain;
+    animation: float 3s ease-in-out infinite;
+}
+
+.pokedex-card h2 {
+    color: #ffcf55;
+    font-size: 36px;
+    margin-bottom: 8px;
+}
+
+.dex-type {
+    display: inline-block;
+    padding: 6px 16px;
+    margin-bottom: 20px;
+    border-radius: 20px;
+    background: #102542;
+    border: 1px solid #42618d;
+    color: #c5d5ec;
+    font-size: 14px;
+}
+
+.dex-message {
+    font-size: 18px;
+    line-height: 1.5;
+    color: #eaf2ff;
+    padding-top: 16px;
+    border-top: 1px solid rgba(169, 201, 245, 0.25);
+}
+
+.dex-message strong {
+    color: #ffcf55;
+}
+
+.starter-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.back-btn {
+    padding: 15px 30px;
+    border: 2px solid #ffbf36;
+    border-radius: 30px;
+    background: transparent;
+    color: #ffcf55;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.back-btn:hover {
+    background: #18365e;
+}
+
+#startJourneyBtn {
+    padding: 15px 35px;
+    border: none;
+    border-radius: 30px;
+    background: #ffbf36;
+    color: #14213b;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+#startJourneyBtn:hover {
+    background: #ffe08a;
+    transform: scale(1.05);
+}
+
+@keyframes popIn {
+    0% { opacity: 0; transform: scale(0.85); }
+    100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes slideUp {
+    0% { opacity: 0; transform: translateY(25px); }
+    100% { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+}
