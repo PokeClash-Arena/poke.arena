@@ -8,42 +8,12 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     const avatars = [
-        {
-            id: "ace_blaze",
-            name: "Ace Blaze",
-            role: "Aggressive Battler",
-            emoji: "🔥"
-        },
-        {
-            id: "aqua_tactician",
-            name: "Aqua Tactician",
-            role: "Calm Strategist",
-            emoji: "💧"
-        },
-        {
-            id: "leaf_ranger",
-            name: "Leaf Ranger",
-            role: "Balanced Explorer",
-            emoji: "🌿"
-        },
-        {
-            id: "volt_striker",
-            name: "Volt Striker",
-            role: "Speed Specialist",
-            emoji: "⚡"
-        },
-        {
-            id: "shadow_mystic",
-            name: "Shadow Mystic",
-            role: "Mind-Game Expert",
-            emoji: "🌙"
-        },
-        {
-            id: "aurora_champ",
-            name: "Aurora Champ",
-            role: "Rising Legend",
-            emoji: "🌟"
-        }
+        { id: "ace_blaze", name: "Ace Blaze", role: "Aggressive Battler", emoji: "🔥" },
+        { id: "aqua_tactician", name: "Aqua Tactician", role: "Calm Strategist", emoji: "💧" },
+        { id: "leaf_ranger", name: "Leaf Ranger", role: "Balanced Explorer", emoji: "🌿" },
+        { id: "volt_striker", name: "Volt Striker", role: "Speed Specialist", emoji: "⚡" },
+        { id: "shadow_mystic", name: "Shadow Mystic", role: "Mind-Game Expert", emoji: "🌙" },
+        { id: "aurora_champ", name: "Aurora Champ", role: "Rising Legend", emoji: "🌟" }
     ];
 
     const avatarGrid = document.getElementById("avatarGrid");
