@@ -200,3 +200,25 @@ body {
         min-height: 160px;
     }
 }
+.bgm-toggle-btn {
+    padding: 8px 14px;
+    border: 1.5px solid #ffca45;
+    border-radius: 20px;
+    background: rgba(255, 202, 69, 0.14);
+    color: #ffcf55;
+    font-size: 12px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    cursor: pointer;
+    transition: 0.25s;
+}
+
+.bgm-toggle-btn:hover {
+    background: rgba(255, 202, 69, 0.28);
+}
+
+.bgm-toggle-btn.muted {
+    border-color: #6b84a8;
+    background: rgba(107, 132, 168, 0.15);
+    color: #a9c9f5;
+}
