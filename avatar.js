@@ -1,21 +1,55 @@
 document.addEventListener("DOMContentLoaded", function () {
+    const selectedRegion = localStorage.getItem("selectedRegion");
     const savedStarter = localStorage.getItem("selectedStarter");
-    if (savedStarter) {
-        localStorage.setItem("partnerLocked", "true");
+
+    if (!selectedRegion || !savedStarter) {
+        window.location.href = "index.html";
+        return;
     }
 
     const avatars = [
-        { id: "ace_blaze", name: "Ace Blaze", role: "Aggressive Battler", emoji: "🔥" },
-        { id: "aqua_tactician", name: "Aqua Tactician", role: "Calm Strategist", emoji: "💧" },
-        { id: "leaf_ranger", name: "Leaf Ranger", role: "Balanced Explorer", emoji: "🌿" },
-        { id: "volt_striker", name: "Volt Striker", role: "Speed Specialist", emoji: "⚡" },
-        { id: "shadow_mystic", name: "Shadow Mystic", role: "Mind-Game Expert", emoji: "🌙" },
-        { id: "aurora_champ", name: "Aurora Champ", role: "Rising Legend", emoji: "🌟" }
+        {
+            id: "ace_blaze",
+            name: "Ace Blaze",
+            role: "Aggressive Battler",
+            emoji: "🔥"
+        },
+        {
+            id: "aqua_tactician",
+            name: "Aqua Tactician",
+            role: "Calm Strategist",
+            emoji: "💧"
+        },
+        {
+            id: "leaf_ranger",
+            name: "Leaf Ranger",
+            role: "Balanced Explorer",
+            emoji: "🌿"
+        },
+        {
+            id: "volt_striker",
+            name: "Volt Striker",
+            role: "Speed Specialist",
+            emoji: "⚡"
+        },
+        {
+            id: "shadow_mystic",
+            name: "Shadow Mystic",
+            role: "Mind-Game Expert",
+            emoji: "🌙"
+        },
+        {
+            id: "aurora_champ",
+            name: "Aurora Champ",
+            role: "Rising Legend",
+            emoji: "🌟"
+        }
     ];
 
     const avatarGrid = document.getElementById("avatarGrid");
     const trainerNameInput = document.getElementById("trainerNameInput");
     const selectedAvatarText = document.getElementById("selectedAvatarText");
+    const backToPokedexBtn = document.getElementById("backToPokedexBtn");
     const continueToArenaBtn = document.getElementById("continueToArenaBtn");
 
     let selectedAvatar = null;
@@ -25,30 +59,9 @@ document.addEventListener("DOMContentLoaded", function () {
         trainerNameInput.value = savedName;
     }
 
-    const savedAvatarRaw = localStorage.getItem("selectedAvatar");
-    let savedAvatarId = null;
-    if (savedAvatarRaw) {
-        try {
-            savedAvatarId = JSON.parse(savedAvatarRaw)?.id || null;
-        } catch (err) {
-            savedAvatarId = null;
-        }
-    }
-
     function updateContinueState() {
         const hasName = trainerNameInput.value.trim().length > 0;
         continueToArenaBtn.disabled = !(selectedAvatar && hasName);
-    }
-
-    function selectAvatarCard(avatar, card) {
-        document.querySelectorAll(".avatar-card").forEach(function (item) {
-            item.classList.remove("selected");
-        });
-
-        card.classList.add("selected");
-        selectedAvatar = avatar;
-        selectedAvatarText.textContent = "Selected Avatar: " + avatar.name;
-        updateContinueState();
     }
 
     function renderAvatars() {
@@ -69,10 +82,6 @@ document.addEventListener("DOMContentLoaded", function () {
                 const img = document.createElement("img");
                 img.src = avatar.image;
                 img.alt = avatar.name;
-                img.onerror = function () {
-                    img.remove();
-                    iconWrap.textContent = avatar.emoji;
-                };
                 iconWrap.appendChild(img);
             } else {
                 iconWrap.textContent = avatar.emoji;
@@ -90,18 +99,25 @@ document.addEventListener("DOMContentLoaded", function () {
             card.appendChild(role);
 
             card.addEventListener("click", function () {
-                selectAvatarCard(avatar, card);
-            });
+                document.querySelectorAll(".avatar-card").forEach(function (item) {
+                    item.classList.remove("selected");
+                });
 
-            if (savedAvatarId && savedAvatarId === avatar.id) {
-                selectAvatarCard(avatar, card);
-            }
+                card.classList.add("selected");
+                selectedAvatar = avatar;
+                selectedAvatarText.textContent = "Selected Avatar: " + avatar.name;
+                updateContinueState();
+            });
 
             avatarGrid.appendChild(card);
         });
     }
 
     trainerNameInput.addEventListener("input", updateContinueState);
+
+    backToPokedexBtn.addEventListener("click", function () {
+        window.location.href = "pokedex.html";
+    });
 
     continueToArenaBtn.addEventListener("click", function () {
         const trainerName = trainerNameInput.value.trim();
