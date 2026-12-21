@@ -1,4 +1,3 @@
-
 document.addEventListener("DOMContentLoaded", function () {
 
     // Starter Pokémon for all 8 regions
@@ -52,7 +51,6 @@ document.addEventListener("DOMContentLoaded", function () {
         ]
     };
 
-    // Get HTML elements
     const starterGrid = document.getElementById("starterGrid");
     const regionHeading = document.getElementById("regionHeading");
     const regionSubtitle = document.getElementById("regionSubtitle");
@@ -60,7 +58,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const continueBtn = document.getElementById("continueBtn");
     const backBtn = document.getElementById("backBtn");
 
-    // Check that required elements exist
     if (
         !starterGrid ||
         !regionHeading ||
@@ -73,40 +70,30 @@ document.addEventListener("DOMContentLoaded", function () {
         return;
     }
 
-    // Get selected region from previous page
     const selectedRegion = localStorage.getItem("selectedRegion");
-
     let selectedStarter = null;
 
-    // If no region was selected, return to region page
     if (!selectedRegion || !starterPokemon[selectedRegion]) {
         window.location.href = "index.html";
         return;
     }
 
-    // Update page heading
     regionHeading.textContent = selectedRegion + " - Choose Your Starter";
     regionSubtitle.textContent = "Choose one Pokémon to begin your journey!";
 
-    // Display starter Pokémon
     function displayStarters() {
-
         starterGrid.innerHTML = "";
 
         starterPokemon[selectedRegion].forEach(function (pokemon) {
-
             const card = document.createElement("div");
             card.className = "starter-card";
 
             const image = document.createElement("img");
-
             image.src =
                 `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${pokemon.id}.png`;
-
             image.alt = pokemon.name;
             image.loading = "lazy";
 
-            // Fallback image if official artwork does not load
             image.onerror = function () {
                 image.onerror = null;
                 image.src =
@@ -123,20 +110,14 @@ document.addEventListener("DOMContentLoaded", function () {
             card.appendChild(name);
             card.appendChild(type);
 
-            // Select Pokémon when card is clicked
             card.addEventListener("click", function () {
-
                 document.querySelectorAll(".starter-card").forEach(function (item) {
                     item.classList.remove("selected");
                 });
 
                 card.classList.add("selected");
-
                 selectedStarter = pokemon;
-
-                selectedStarterText.textContent =
-                    "Selected Pokémon: " + pokemon.name;
-
+                selectedStarterText.textContent = "Selected Pokémon: " + pokemon.name;
                 continueBtn.disabled = false;
             });
 
@@ -144,29 +125,31 @@ document.addEventListener("DOMContentLoaded", function () {
         });
     }
 
-    // Back button
     backBtn.addEventListener("click", function () {
         window.location.href = "index.html";
     });
 
-    // Continue button
     continueBtn.addEventListener("click", function () {
-
         if (!selectedStarter) {
             return;
         }
 
-        localStorage.setItem(
-            "selectedStarter",
-            JSON.stringify(selectedStarter)
-        );
+        localStorage.setItem("selectedStarter", JSON.stringify(selectedStarter));
 
-        alert("You selected " + selectedStarter.name + "!");
+        const pokedex = JSON.parse(localStorage.getItem("pokedex")) || [];
+        const alreadyRegistered = pokedex.some(p => p.id === selectedStarter.id);
 
+        if (!alreadyRegistered) {
+            pokedex.push({
+                ...selectedStarter,
+                region: selectedRegion
+            });
+            localStorage.setItem("pokedex", JSON.stringify(pokedex));
+        }
+
+        window.location.href = "pokedex.html";
     });
 
-    // Initial setup
     continueBtn.disabled = true;
     displayStarters();
-
 });
