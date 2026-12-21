@@ -1,6 +1,8 @@
 document.addEventListener("DOMContentLoaded", function () {
     const savedStarter = localStorage.getItem("selectedStarter");
-    const isPartnerLocked = localStorage.getItem("partnerLocked") === "true";
+    if (savedStarter) {
+        localStorage.setItem("partnerLocked", "true");
+    }
 
     const avatars = [
         { id: "ace_blaze", name: "Ace Blaze", role: "Aggressive Battler", emoji: "🔥" },
@@ -109,9 +111,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         localStorage.setItem("trainerName", trainerName);
         localStorage.setItem("selectedAvatar", JSON.stringify(selectedAvatar));
-        if (!isPartnerLocked && savedStarter) {
-            localStorage.setItem("partnerLocked", "true");
-        }
 
         alert(`Welcome, ${trainerName}! Avatar set to ${selectedAvatar.name}.`);
     });
