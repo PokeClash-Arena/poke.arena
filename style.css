@@ -8,8 +8,7 @@ body {
     min-height: 100vh;
     font-family: Arial, sans-serif;
     color: white;
-    background:
-        linear-gradient(135deg, #07152e, #102c55, #081326);
+    background: linear-gradient(135deg, #07152e, #102c55, #081326);
 }
 
 .navbar {
@@ -144,6 +143,32 @@ body {
     cursor: not-allowed;
 }
 
+.hidden {
+    display: none !important;
+}
+
+.starter-section {
+    margin-top: 55px;
+    animation: appear 0.5s ease;
+}
+
+.starter-section h2 {
+    color: #ffcf55;
+    font-size: 32px;
+    margin-bottom: 12px;
+}
+
+@keyframes appear {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
 @media (max-width: 800px) {
     .region-grid {
         grid-template-columns: repeat(2, 1fr);
@@ -170,88 +195,6 @@ body {
     .region-grid {
         gap: 12px;
     }
-    /* STARTER POKEMON SECTION */
-
-.hidden {
-    display: none !important;
-}
-
-.starter-section {
-    margin-top: 55px;
-    animation: appear 0.5s ease;
-}
-
-.starter-section h2 {
-    color: #ffcf55;
-    font-size: 32px;
-    margin-bottom: 12px;
-}
-
-.starter-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 25px;
-    max-width: 850px;
-    margin: 30px auto;
-}
-
-.starter-card {
-    padding: 22px;
-    border: 2px solid #42618d;
-    border-radius: 16px;
-    background: linear-gradient(145deg, #18365e, #0c1b34);
-    cursor: pointer;
-    transition: 0.3s;
-}
-
-.starter-card:hover {
-    transform: translateY(-7px);
-    border-color: #ffca45;
-    box-shadow: 0 10px 25px rgba(255, 190, 50, 0.2);
-}
-
-.starter-card.selected {
-    border: 3px solid #ffca45;
-    background: linear-gradient(145deg, #294d79, #142849);
-    box-shadow: 0 0 22px rgba(255, 202, 69, 0.35);
-}
-
-.starter-card img {
-    width: 150px;
-    height: 150px;
-    object-fit: contain;
-    margin-bottom: 12px;
-}
-
-.starter-card h3 {
-    color: #ffcf55;
-    font-size: 21px;
-    margin-bottom: 8px;
-    text-transform: capitalize;
-}
-
-.starter-card p {
-    color: #c5d5ec;
-    font-size: 14px;
-}
-
-@keyframes appear {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-@media (max-width: 600px) {
-    .starter-grid {
-        grid-template-columns: 1fr;
-    }
-}
 
     .region-card {
         min-height: 160px;
