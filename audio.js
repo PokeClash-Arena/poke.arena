@@ -21,11 +21,11 @@
             if (!AudioContext) return null;
             audioCtx = new AudioContext();
             masterGain = audioCtx.createGain();
-            masterGain.gain.value = 0.35; // Soft background volume
+            masterGain.gain.value = 0.3; // Clear background volume
             masterGain.connect(audioCtx.destination);
         }
         if (audioCtx.state === "suspended") {
-            audioCtx.resume();
+            audioCtx.resume().catch(function () {});
         }
         return audioCtx;
     }
@@ -62,17 +62,21 @@
     function tick() {
         if (!isPlaying || !audioCtx) return;
 
+        // Only advance audio when context is actually running
+        if (audioCtx.state !== "running") {
+            loopTimer = setTimeout(tick, 500);
+            return;
+        }
+
         const now = audioCtx.currentTime;
         const chord = chords[Math.floor(step / 2) % chords.length];
 
-        // Warm ambient pad chord every 2 steps
         if (step % 2 === 0) {
-            chord.forEach(freq => {
+            chord.forEach(function (freq) {
                 playNote(freq, now, 2.2, "sine", 0.25);
             });
         }
 
-        // Light twinkling arpeggio note
         const melodyFreq = melody[step % melody.length];
         playNote(melodyFreq, now, 0.45, "triangle", 0.14);
 
@@ -81,10 +85,14 @@
     }
 
     function startMusic() {
-        if (isPlaying || !isEnabled()) return;
-        if (!ensureContext()) return;
-        isPlaying = true;
-        tick();
+        if (!isEnabled()) return;
+        const ctx = ensureContext();
+        if (!ctx) return;
+
+        if (!isPlaying) {
+            isPlaying = true;
+            tick();
+        }
         updateButton();
     }
 
@@ -94,26 +102,28 @@
             clearTimeout(loopTimer);
             loopTimer = null;
         }
+        if (audioCtx && audioCtx.state === "running") {
+            audioCtx.suspend().catch(function () {});
+        }
         updateButton();
     }
 
     function playClickChime() {
         if (!isEnabled()) return;
-        if (!ensureContext()) return;
-        const now = audioCtx.currentTime;
-        playNote(880, now, 0.12, "sine", 0.12);
+        const ctx = ensureContext();
+        if (!ctx || ctx.state !== "running") return;
+        playNote(880, ctx.currentTime, 0.12, "sine", 0.12);
     }
 
-    // Floating mute/unmute button in the navbar
     let toggleBtn = null;
 
     function updateButton() {
         if (!toggleBtn) return;
         if (isEnabled()) {
-            toggleBtn.textContent = isPlaying ? "🎵 BGM ON" : "🎵 TAP FOR BGM";
+            toggleBtn.textContent = "🎵 BGM ON";
             toggleBtn.classList.remove("muted");
         } else {
-            toggleBtn.textContent = "🔇 BGM OFF";
+            toggleBtn.textContent = "🔇 NO BGM";
             toggleBtn.classList.add("muted");
         }
     }
@@ -143,20 +153,26 @@
         updateButton();
     }
 
+    function unlockAudio() {
+        if (!isEnabled()) return;
+        startMusic();
+        if (audioCtx && audioCtx.state === "running") {
+            document.removeEventListener("pointerdown", unlockAudio);
+            document.removeEventListener("keydown", unlockAudio);
+        }
+    }
+
     document.addEventListener("DOMContentLoaded", function () {
         mountToggle();
 
-        // Try starting immediately, and unlock on first user interaction if blocked
-        const unlock = function () {
-            if (isEnabled() && !isPlaying) {
-                startMusic();
-            }
-            document.removeEventListener("click", unlock);
-            document.removeEventListener("touchstart", unlock);
-        };
+        // Try playing immediately on page load
+        if (isEnabled()) {
+            startMusic();
+        }
 
-        document.addEventListener("click", unlock);
-        document.addEventListener("touchstart", unlock);
+        // If browser blocked autoplay, unlock on the very first click, tap, or keypress anywhere
+        document.addEventListener("pointerdown", unlockAudio);
+        document.addEventListener("keydown", unlockAudio);
 
         // Soft chime when clicking buttons or cards
         document.addEventListener("click", function (e) {
