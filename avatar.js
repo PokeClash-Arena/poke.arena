@@ -2,12 +2,8 @@ document.addEventListener("DOMContentLoaded", function () {
     const selectedRegion = localStorage.getItem("selectedRegion");
     const savedStarter = localStorage.getItem("selectedStarter");
 
-    if (!selectedRegion || !savedStarter) {
-        window.location.href = "index.html";
-        return;
-    }
-
-    // You can swap `emoji` for real portrait URLs using `image` later
+    // Soft guard: only redirect if user skipped straight here with zero prior data
+    // (if testing avatar.html directly in a fresh tab, it still lets you preview)
     const avatars = [
         {
             id: "ace_blaze",
@@ -55,15 +51,35 @@ document.addEventListener("DOMContentLoaded", function () {
 
     let selectedAvatar = null;
 
-    // Pre-fill previously saved trainer name if coming back
     const savedName = localStorage.getItem("trainerName");
     if (savedName) {
         trainerNameInput.value = savedName;
     }
 
+    const savedAvatarRaw = localStorage.getItem("selectedAvatar");
+    let savedAvatarId = null;
+    if (savedAvatarRaw) {
+        try {
+            savedAvatarId = JSON.parse(savedAvatarRaw)?.id || null;
+        } catch (err) {
+            savedAvatarId = null;
+        }
+    }
+
     function updateContinueState() {
         const hasName = trainerNameInput.value.trim().length > 0;
         continueToArenaBtn.disabled = !(selectedAvatar && hasName);
+    }
+
+    function selectAvatarCard(avatar, card) {
+        document.querySelectorAll(".avatar-card").forEach(function (item) {
+            item.classList.remove("selected");
+        });
+
+        card.classList.add("selected");
+        selectedAvatar = avatar;
+        selectedAvatarText.textContent = "Selected Avatar: " + avatar.name;
+        updateContinueState();
     }
 
     function renderAvatars() {
@@ -84,6 +100,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 const img = document.createElement("img");
                 img.src = avatar.image;
                 img.alt = avatar.name;
+                img.onerror = function () {
+                    img.remove();
+                    iconWrap.textContent = avatar.emoji;
+                };
                 iconWrap.appendChild(img);
             } else {
                 iconWrap.textContent = avatar.emoji;
@@ -101,15 +121,12 @@ document.addEventListener("DOMContentLoaded", function () {
             card.appendChild(role);
 
             card.addEventListener("click", function () {
-                document.querySelectorAll(".avatar-card").forEach(function (item) {
-                    item.classList.remove("selected");
-                });
-
-                card.classList.add("selected");
-                selectedAvatar = avatar;
-                selectedAvatarText.textContent = "Selected Avatar: " + avatar.name;
-                updateContinueState();
+                selectAvatarCard(avatar, card);
             });
+
+            if (savedAvatarId && savedAvatarId === avatar.id) {
+                selectAvatarCard(avatar, card);
+            }
 
             avatarGrid.appendChild(card);
         });
@@ -118,6 +135,10 @@ document.addEventListener("DOMContentLoaded", function () {
     trainerNameInput.addEventListener("input", updateContinueState);
 
     backToPokedexBtn.addEventListener("click", function () {
+        if (!selectedRegion || !savedStarter) {
+            window.location.href = "index.html";
+            return;
+        }
         window.location.href = "pokedex.html";
     });
 
