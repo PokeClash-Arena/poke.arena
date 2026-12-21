@@ -1,7 +1,6 @@
 document.addEventListener("DOMContentLoaded", function () {
     const selectedRegion = localStorage.getItem("selectedRegion");
     const savedStarter = localStorage.getItem("selectedStarter");
-    const isPartnerLocked = localStorage.getItem("partnerLocked") === "true";
 
     if (!selectedRegion || !savedStarter) {
         window.location.href = "index.html";
@@ -37,12 +36,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const spokenText = `${starter.name} has been registered in your Pokédex!`;
     dexMessage.innerHTML =
         `<strong>${starter.name}</strong> has been registered in your Pokédex!`;
-
-    if (isPartnerLocked) {
-        backToStartersBtn.disabled = true;
-        backToStartersBtn.textContent = "🔒 PARTNER LOCKED";
-        startJourneyBtn.textContent = "GO TO AVATAR →";
-    }
 
     let voices = [];
     let activeUtterance = null;
@@ -123,27 +116,24 @@ document.addEventListener("DOMContentLoaded", function () {
         speakPokedexEntry(spokenText, true);
     });
 
+    // Always allowed while still on Pokédex
     backToStartersBtn.addEventListener("click", function () {
-        if (localStorage.getItem("partnerLocked") === "true") {
-            return;
-        }
         if ("speechSynthesis" in window) {
             window.speechSynthesis.cancel();
         }
         window.location.href = "starters.html";
     });
 
+    // Locks partner on entry to Avatar selection
     startJourneyBtn.addEventListener("click", function () {
-        if (localStorage.getItem("partnerLocked") !== "true") {
-            const confirmed = confirm(
-                `Lock in ${starter.name} as your partner? You won't be able to change your partner after this step.`
-            );
-            if (!confirmed) {
-                return;
-            }
-            localStorage.setItem("partnerLocked", "true");
+        const confirmed = confirm(
+            `Lock in ${starter.name} as your partner? You won't be able to change your starter after this.`
+        );
+        if (!confirmed) {
+            return;
         }
 
+        localStorage.setItem("partnerLocked", "true");
         if ("speechSynthesis" in window) {
             window.speechSynthesis.cancel();
         }
