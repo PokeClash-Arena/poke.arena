@@ -52,7 +52,19 @@ document.addEventListener("DOMContentLoaded", function () {
     const starterGrid = document.getElementById("starterGrid");
     const selectedStarterText = document.getElementById("selectedStarterText");
     const backBtn = document.getElementById("backBtn");
-    const confirmStarterBtn = document.getElementById("confirmStarterBtn");
+    const confirmStarterBtn =
+        document.getElementById("confirmStarterBtn") ||
+        document.getElementById("continueBtn");
+
+    if (!starterGrid) {
+        console.error("Missing #starterGrid in starters.html");
+        return;
+    }
+
+    if (!confirmStarterBtn) {
+        console.error("Missing #confirmStarterBtn or #continueBtn in starters.html");
+        return;
+    }
 
     const regionStarters = startersByRegion[selectedRegion] || startersByRegion.Kanto;
     let selectedStarter = null;
@@ -61,6 +73,7 @@ document.addEventListener("DOMContentLoaded", function () {
         regionTitle.textContent = selectedRegion + " Region — Choose Your Starter";
     }
 
+    confirmStarterBtn.disabled = true;
     starterGrid.innerHTML = "";
 
     regionStarters.forEach(function (starter) {
@@ -103,7 +116,10 @@ document.addEventListener("DOMContentLoaded", function () {
 
             card.classList.add("selected");
             selectedStarter = starter;
-            selectedStarterText.textContent = "Selected Starter: " + starter.name;
+
+            if (selectedStarterText) {
+                selectedStarterText.textContent = "Selected Starter: " + starter.name;
+            }
             confirmStarterBtn.disabled = false;
         });
 
