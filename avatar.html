@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Choose Your Avatar - PokéClash-Arena</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="avatar.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <h1>⚡ PokéClash-Arena</h1>
+        <span>TRAINER SETUP</span>
+    </header>
+
+    <main class="container avatar-container">
+
+        <h2>Choose Your Trainer Avatar</h2>
+        <p class="subtitle">Pick your look and enter your Trainer name before entering the Arena!</p>
+
+        <div class="trainer-name-box">
+            <label for="trainerNameInput">TRAINER NAME</label>
+            <input
+                type="text"
+                id="trainerNameInput"
+                maxlength="16"
+                placeholder="Enter your name (e.g. Ash, Red, Misty)"
+                autocomplete="off"
+            >
+        </div>
+
+        <div class="avatar-grid" id="avatarGrid"></div>
+
+        <div class="selection-area">
+            <p id="selectedAvatarText">Selected Avatar: None</p>
+
+            <div class="avatar-buttons">
+                <button id="backToPokedexBtn" class="back-btn" type="button">
+                    ← BACK TO POKÉDEX
+                </button>
+
+                <button id="continueToArenaBtn" type="button" disabled>
+                    CONTINUE →
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <script src="avatar.js"></script>
+    <script src="audio.js"></script>
+</body>
+</html>
