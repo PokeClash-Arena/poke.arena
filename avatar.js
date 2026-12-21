@@ -1,5 +1,4 @@
 document.addEventListener("DOMContentLoaded", function () {
-    const selectedRegion = localStorage.getItem("selectedRegion");
     const savedStarter = localStorage.getItem("selectedStarter");
     const isPartnerLocked = localStorage.getItem("partnerLocked") === "true";
 
@@ -15,7 +14,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const avatarGrid = document.getElementById("avatarGrid");
     const trainerNameInput = document.getElementById("trainerNameInput");
     const selectedAvatarText = document.getElementById("selectedAvatarText");
-    const backToPokedexBtn = document.getElementById("backToPokedexBtn");
     const continueToArenaBtn = document.getElementById("continueToArenaBtn");
 
     let selectedAvatar = null;
@@ -102,14 +100,6 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     trainerNameInput.addEventListener("input", updateContinueState);
-
-    backToPokedexBtn.addEventListener("click", function () {
-        if (!selectedRegion || !savedStarter) {
-            window.location.href = "index.html";
-            return;
-        }
-        window.location.href = "pokedex.html";
-    });
 
     continueToArenaBtn.addEventListener("click", function () {
         const trainerName = trainerNameInput.value.trim();
