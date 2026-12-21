@@ -115,13 +115,8 @@
     color: #ffcf55;
 }
 
-.back-btn:hover:not(:disabled) {
+.back-btn:hover {
     background: #18365e;
-}
-
-.back-btn:disabled {
-    opacity: 0.45;
-    cursor: not-allowed;
 }
 
 .primary-btn {
