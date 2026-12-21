@@ -1,133 +1,178 @@
-document.addEventListener("DOMContentLoaded", function () {
-    const selectedRegion = localStorage.getItem("selectedRegion");
-    const savedStarter = localStorage.getItem("selectedStarter");
+(function () {
+    const STORAGE_KEY = "pokeclash_music_enabled";
+    let audioCtx = null;
+    let masterGain = null;
+    let isPlaying = false;
+    let loopTimer = null;
 
-    if (!selectedRegion || !savedStarter) {
-        window.location.href = "index.html";
-        return;
+    function isEnabled() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        return saved === null ? true : saved === "true";
     }
 
-    const starter = JSON.parse(savedStarter);
+    function setEnabled(value) {
+        localStorage.setItem(STORAGE_KEY, String(value));
+    }
 
-    const dexNumber = document.getElementById("dexNumber");
-    const dexRegion = document.getElementById("dexRegion");
-    const dexImage = document.getElementById("dexImage");
-    const dexName = document.getElementById("dexName");
-    const dexType = document.getElementById("dexType");
-    const dexMessage = document.getElementById("dexMessage");
-    const speakBtn = document.getElementById("speakBtn");
-    const backToStartersBtn = document.getElementById("backToStartersBtn");
-    const startJourneyBtn = document.getElementById("startJourneyBtn");
+    function ensureContext() {
+        if (!audioCtx) {
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContext) return null;
+            audioCtx = new AudioContext();
+            masterGain = audioCtx.createGain();
+            masterGain.gain.value = 0.3;
+            masterGain.connect(audioCtx.destination);
+        }
+        if (audioCtx.state === "suspended") {
+            audioCtx.resume().catch(function () {});
+        }
+        return audioCtx;
+    }
 
-    dexNumber.textContent = "#" + String(starter.id).padStart(3, "0");
-    dexRegion.textContent = selectedRegion + " Region";
-    dexName.textContent = starter.name;
-    dexType.textContent = "Type: " + starter.type;
+    const chords = [
+        [261.63, 329.63, 392.00],
+        [220.00, 261.63, 329.63],
+        [174.61, 220.00, 261.63],
+        [196.00, 246.94, 293.66]
+    ];
 
-    dexImage.src =
-        `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${starter.id}.png`;
-    dexImage.alt = starter.name;
-    dexImage.onerror = function () {
-        dexImage.onerror = null;
-        dexImage.src =
-            `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${starter.id}.png`;
-    };
+    const melody = [523.25, 659.25, 587.33, 493.88, 523.25, 392.00, 440.00, 493.88];
+    let step = 0;
 
-    const spokenText = `${starter.name} has been registered in your Pokédex!`;
-    dexMessage.innerHTML =
-        `<strong>${starter.name}</strong> has been registered in your Pokédex!`;
+    function playNote(freq, startTime, duration, type, volume) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
 
-    let voices = [];
-    let activeUtterance = null;
-    let hasAutoSpoken = false;
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, startTime);
 
-    function loadVoices() {
-        if (!("speechSynthesis" in window)) {
+        gain.gain.setValueAtTime(0.0001, startTime);
+        gain.gain.exponentialRampToValueAtTime(volume, startTime + 0.06);
+        gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+        osc.connect(gain);
+        gain.connect(masterGain);
+
+        osc.start(startTime);
+        osc.stop(startTime + duration + 0.05);
+    }
+
+    function tick() {
+        if (!isPlaying || !audioCtx) return;
+
+        if (audioCtx.state !== "running") {
+            loopTimer = setTimeout(tick, 500);
             return;
         }
 
-        voices = window.speechSynthesis.getVoices();
+        const now = audioCtx.currentTime;
+        const chord = chords[Math.floor(step / 2) % chords.length];
 
-        if (voices.length && !hasAutoSpoken) {
-            hasAutoSpoken = true;
-            speakPokedexEntry(spokenText, false);
+        if (step % 2 === 0) {
+            chord.forEach(function (freq) {
+                playNote(freq, now, 2.2, "sine", 0.25);
+            });
+        }
+
+        const melodyFreq = melody[step % melody.length];
+        playNote(melodyFreq, now, 0.45, "triangle", 0.14);
+
+        step++;
+        loopTimer = setTimeout(tick, 1100);
+    }
+
+    function startMusic() {
+        if (!isEnabled()) return;
+        const ctx = ensureContext();
+        if (!ctx) return;
+
+        if (!isPlaying) {
+            isPlaying = true;
+            tick();
+        }
+        updateButton();
+    }
+
+    function stopMusic() {
+        isPlaying = false;
+        if (loopTimer) {
+            clearTimeout(loopTimer);
+            loopTimer = null;
+        }
+        if (audioCtx && audioCtx.state === "running") {
+            audioCtx.suspend().catch(function () {});
+        }
+        updateButton();
+    }
+
+    function playClickChime() {
+        if (!isEnabled()) return;
+        const ctx = ensureContext();
+        if (!ctx || ctx.state !== "running") return;
+        playNote(880, ctx.currentTime, 0.12, "sine", 0.12);
+    }
+
+    let toggleBtn = null;
+
+    function updateButton() {
+        if (!toggleBtn) return;
+        if (isEnabled()) {
+            toggleBtn.textContent = "🎵 BGM ON";
+            toggleBtn.classList.remove("muted");
+        } else {
+            toggleBtn.textContent = "🔇 NO BGM";
+            toggleBtn.classList.add("muted");
         }
     }
 
-    loadVoices();
-    if ("speechSynthesis" in window) {
-        window.speechSynthesis.onvoiceschanged = loadVoices;
-    }
+    function mountToggle() {
+        const navbar = document.querySelector(".navbar");
+        if (!navbar) return;
 
-    function speakPokedexEntry(text, isUserClick) {
-        if (!("speechSynthesis" in window)) {
-            speakBtn.textContent = "🔇 VOICE NOT SUPPORTED";
-            return;
-        }
+        toggleBtn = document.createElement("button");
+        toggleBtn.type = "button";
+        toggleBtn.className = "bgm-toggle-btn";
+        toggleBtn.setAttribute("aria-label", "Toggle background music");
 
-        if (window.speechSynthesis.speaking) {
-            window.speechSynthesis.cancel();
-        }
-
-        const utterance = new SpeechSynthesisUtterance(text);
-        activeUtterance = utterance;
-
-        // Original simple voice choice (no custom "smooth" filter)
-        const preferredVoice = voices.find(v => v.lang.toLowerCase().startsWith("en"));
-        if (preferredVoice) {
-            utterance.voice = preferredVoice;
-        }
-
-        utterance.lang = "en-US";
-        utterance.rate = 1.0;
-        utterance.pitch = 1.05;
-
-        utterance.onstart = function () {
-            speakBtn.textContent = "🔊 SPEAKING...";
-        };
-
-        utterance.onend = function () {
-            speakBtn.textContent = "🔊 PLAY VOICE";
-            activeUtterance = null;
-        };
-
-        utterance.onerror = function (event) {
-            activeUtterance = null;
-            if (event.error === "not-allowed" && !isUserClick) {
-                speakBtn.textContent = "🔊 TAP TO HEAR VOICE";
-            } else if (event.error !== "interrupted") {
-                speakBtn.textContent = "🔊 PLAY VOICE";
-                console.warn("Speech error:", event.error);
+        toggleBtn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            if (isEnabled()) {
+                setEnabled(false);
+                stopMusic();
+            } else {
+                setEnabled(true);
+                startMusic();
+                playClickChime();
             }
-        };
+        });
 
-        setTimeout(function () {
-            window.speechSynthesis.resume();
-            window.speechSynthesis.speak(utterance);
-        }, 60);
+        navbar.appendChild(toggleBtn);
+        updateButton();
     }
 
-    if (voices.length && !hasAutoSpoken) {
-        hasAutoSpoken = true;
-        speakPokedexEntry(spokenText, false);
+    function unlockAudio() {
+        if (!isEnabled()) return;
+        startMusic();
+        if (audioCtx && audioCtx.state === "running") {
+            document.removeEventListener("pointerdown", unlockAudio);
+            document.removeEventListener("keydown", unlockAudio);
+        }
     }
 
-    speakBtn.addEventListener("click", function () {
-        hasAutoSpoken = true;
-        speakPokedexEntry(spokenText, true);
-    });
+    document.addEventListener("DOMContentLoaded", function () {
+        mountToggle();
 
-    backToStartersBtn.addEventListener("click", function () {
-        if ("speechSynthesis" in window) {
-            window.speechSynthesis.cancel();
+        if (isEnabled()) {
+            startMusic();
         }
-        window.location.href = "starters.html";
-    });
 
-    startJourneyBtn.addEventListener("click", function () {
-        if ("speechSynthesis" in window) {
-            window.speechSynthesis.cancel();
-        }
-        alert(`Ready to enter the ${selectedRegion} Arena with ${starter.name}!`);
+        document.addEventListener("pointerdown", unlockAudio);
+        document.addEventListener("keydown", unlockAudio);
+
+        document.addEventListener("click", function (e) {
+            if (e.target.closest("button, .region-card, .starter-card")) {
+                playClickChime();
+            }
+        });
     });
-});
+})();
