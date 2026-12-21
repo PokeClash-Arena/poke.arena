@@ -1,6 +1,7 @@
 document.addEventListener("DOMContentLoaded", function () {
     const selectedRegion = localStorage.getItem("selectedRegion");
     const savedStarter = localStorage.getItem("selectedStarter");
+    const isPartnerLocked = localStorage.getItem("partnerLocked") === "true";
 
     if (!selectedRegion || !savedStarter) {
         window.location.href = "index.html";
@@ -36,6 +37,12 @@ document.addEventListener("DOMContentLoaded", function () {
     const spokenText = `${starter.name} has been registered in your Pokédex!`;
     dexMessage.innerHTML =
         `<strong>${starter.name}</strong> has been registered in your Pokédex!`;
+
+    if (isPartnerLocked) {
+        backToStartersBtn.disabled = true;
+        backToStartersBtn.textContent = "🔒 PARTNER LOCKED";
+        startJourneyBtn.textContent = "GO TO AVATAR →";
+    }
 
     let voices = [];
     let activeUtterance = null;
@@ -117,6 +124,9 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     backToStartersBtn.addEventListener("click", function () {
+        if (localStorage.getItem("partnerLocked") === "true") {
+            return;
+        }
         if ("speechSynthesis" in window) {
             window.speechSynthesis.cancel();
         }
@@ -124,6 +134,16 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     startJourneyBtn.addEventListener("click", function () {
+        if (localStorage.getItem("partnerLocked") !== "true") {
+            const confirmed = confirm(
+                `Lock in ${starter.name} as your partner? You won't be able to change your partner after this step.`
+            );
+            if (!confirmed) {
+                return;
+            }
+            localStorage.setItem("partnerLocked", "true");
+        }
+
         if ("speechSynthesis" in window) {
             window.speechSynthesis.cancel();
         }
