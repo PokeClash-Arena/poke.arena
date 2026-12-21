@@ -21,7 +21,7 @@
             if (!AudioContext) return null;
             audioCtx = new AudioContext();
             masterGain = audioCtx.createGain();
-            masterGain.gain.value = 0.08; // Soft background volume
+            masterGain.gain.value = 0.2; // Soft background volume
             masterGain.connect(audioCtx.destination);
         }
         if (audioCtx.state === "suspended") {
