@@ -15,6 +15,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const dexName = document.getElementById("dexName");
     const dexType = document.getElementById("dexType");
     const dexMessage = document.getElementById("dexMessage");
+    const speakBtn = document.getElementById("speakBtn");
     const backToStartersBtn = document.getElementById("backToStartersBtn");
     const startJourneyBtn = document.getElementById("startJourneyBtn");
 
@@ -32,14 +33,46 @@ document.addEventListener("DOMContentLoaded", function () {
             `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${starter.id}.png`;
     };
 
+    const spokenText = `${starter.name} has been registered in your Pokédex!`;
     dexMessage.innerHTML =
         `<strong>${starter.name}</strong> has been registered in your Pokédex!`;
 
+    function speakPokedexEntry(text) {
+        if (!("speechSynthesis" in window)) {
+            return;
+        }
+
+        window.speechSynthesis.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = "en-US";
+        utterance.rate = 1.0;
+        utterance.pitch = 1.05;
+
+        const voices = window.speechSynthesis.getVoices();
+        const preferredVoice = voices.find(v => v.lang.startsWith("en"));
+        if (preferredVoice) {
+            utterance.voice = preferredVoice;
+        }
+
+        window.speechSynthesis.speak(utterance);
+    }
+
+    // Speak automatically when the page opens
+    speakPokedexEntry(spokenText);
+
+    // Replay button in case the browser blocks autoplay
+    speakBtn.addEventListener("click", function () {
+        speakPokedexEntry(spokenText);
+    });
+
     backToStartersBtn.addEventListener("click", function () {
+        window.speechSynthesis.cancel();
         window.location.href = "starters.html";
     });
 
     startJourneyBtn.addEventListener("click", function () {
+        window.speechSynthesis.cancel();
         alert(`Ready to enter the ${selectedRegion} Arena with ${starter.name}!`);
     });
 });
