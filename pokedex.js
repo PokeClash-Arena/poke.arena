@@ -116,7 +116,6 @@ document.addEventListener("DOMContentLoaded", function () {
         speakPokedexEntry(spokenText, true);
     });
 
-    // Always allowed while still on Pokédex
     backToStartersBtn.addEventListener("click", function () {
         if ("speechSynthesis" in window) {
             window.speechSynthesis.cancel();
@@ -124,16 +123,7 @@ document.addEventListener("DOMContentLoaded", function () {
         window.location.href = "starters.html";
     });
 
-    // Locks partner on entry to Avatar selection
     startJourneyBtn.addEventListener("click", function () {
-        const confirmed = confirm(
-            `Lock in ${starter.name} as your partner? You won't be able to change your starter after this.`
-        );
-        if (!confirmed) {
-            return;
-        }
-
-        localStorage.setItem("partnerLocked", "true");
         if ("speechSynthesis" in window) {
             window.speechSynthesis.cancel();
         }
