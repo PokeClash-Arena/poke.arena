@@ -38,11 +38,35 @@ document.addEventListener("DOMContentLoaded", function () {
         `<strong>${starter.name}</strong> has been registered in your Pokédex!`;
 
     let voices = [];
-    let activeUtterance = null; // prevents garbage collection mid-speech
+    let activeUtterance = null;
+    let hasAutoSpoken = false;
+
+    function pickSmoothVoice(voiceList) {
+        if (!voiceList || !voiceList.length) {
+            return null;
+        }
+
+        // Prefer smoother Natural / Neural / Google / Siri voices when present
+        return (
+            voiceList.find(v => /natural|neural|aria|jenny|sonia|samantha|google us english|google uk english female/i.test(v.name)) ||
+            voiceList.find(v => v.lang.toLowerCase().startsWith("en-in")) ||
+            voiceList.find(v => v.lang.toLowerCase().startsWith("en-us")) ||
+            voiceList.find(v => v.lang.toLowerCase().startsWith("en")) ||
+            voiceList[0]
+        );
+    }
 
     function loadVoices() {
-        if ("speechSynthesis" in window) {
-            voices = window.speechSynthesis.getVoices();
+        if (!("speechSynthesis" in window)) {
+            return;
+        }
+
+        voices = window.speechSynthesis.getVoices();
+
+        // If voices arrived asynchronously and initial load hadn't spoken yet, try once
+        if (voices.length && !hasAutoSpoken) {
+            hasAutoSpoken = true;
+            speakPokedexEntry(spokenText, false);
         }
     }
 
@@ -63,15 +87,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
         const utterance = new SpeechSynthesisUtterance(text);
         activeUtterance = utterance;
-        utterance.lang = "en-US";
-        utterance.rate = 1.0;
-        utterance.pitch = 1.05;
 
-        const preferredVoice =
-            voices.find(v => v.lang.toLowerCase().startsWith("en")) || voices[0];
-        if (preferredVoice) {
-            utterance.voice = preferredVoice;
+        const chosenVoice = pickSmoothVoice(voices);
+        if (chosenVoice) {
+            utterance.voice = chosenVoice;
+            utterance.lang = chosenVoice.lang || "en-US";
+        } else {
+            utterance.lang = "en-US";
         }
+
+        utterance.rate = 0.92;
+        utterance.pitch = 1.0;
 
         utterance.onstart = function () {
             speakBtn.textContent = "🔊 SPEAKING...";
@@ -92,17 +118,19 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         };
 
-        // Small delay after cancel() avoids Chromium's dropped-utterance bug
         setTimeout(function () {
             window.speechSynthesis.resume();
             window.speechSynthesis.speak(utterance);
         }, 60);
     }
 
-    // Try auto-speak on load; if blocked, user can tap PLAY VOICE
-    speakPokedexEntry(spokenText, false);
+    if (voices.length && !hasAutoSpoken) {
+        hasAutoSpoken = true;
+        speakPokedexEntry(spokenText, false);
+    }
 
     speakBtn.addEventListener("click", function () {
+        hasAutoSpoken = true;
         speakPokedexEntry(spokenText, true);
     });
 
