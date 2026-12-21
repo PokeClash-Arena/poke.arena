@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pokédex Registered - PokéClash-Arena</title>
+
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="pokedex.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <h1>⚡ PokéClash-Arena</h1>
+        <span>POKÉDEX ENTRY</span>
+    </header>
+
+    <main class="container pokedex-container">
+
+        <div class="registration-badge">✓ REGISTERED IN POKÉDEX</div>
+
+        <div class="pokedex-card" id="pokedexCard">
+            <div class="dex-header">
+                <span class="dex-number" id="dexNumber">#000</span>
+                <span class="dex-region" id="dexRegion">Region</span>
+            </div>
+
+            <div class="dex-image-wrap">
+                <img id="dexImage" src="" alt="Registered Pokémon">
+            </div>
+
+            <h2 id="dexName">Pokémon</h2>
+            <p class="dex-type" id="dexType">Type</p>
+
+            <p class="dex-message" id="dexMessage">
+                This Pokémon has been registered in your Pokédex!
+            </p>
+        </div>
+
+        <div class="starter-buttons">
+            <button id="backToStartersBtn" class="back-btn" type="button">
+                ← CHANGE STARTER
+            </button>
+
+            <button id="startJourneyBtn" type="button">
+                CONTINUE TO ARENA →
+            </button>
+        </div>
+
+    </main>
+
+    <script src="pokedex.js"></script>
+</body>
+</html>
