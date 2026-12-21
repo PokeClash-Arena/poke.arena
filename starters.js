@@ -1,10 +1,4 @@
 document.addEventListener("DOMContentLoaded", function () {
-    // Block returning to starter selection once the partner is permanently locked
-    if (localStorage.getItem("partnerLocked") === "true") {
-        window.location.href = "avatar.html";
-        return;
-    }
-
     const selectedRegion = localStorage.getItem("selectedRegion");
     if (!selectedRegion) {
         window.location.href = "index.html";
@@ -64,55 +58,57 @@ document.addEventListener("DOMContentLoaded", function () {
     let selectedStarter = null;
 
     if (regionTitle) {
-        regionTitle.textContent = `${selectedRegion} Region — Choose Your Starter`;
+        regionTitle.textContent = selectedRegion + " Region — Choose Your Starter";
     }
 
-    function renderStarters() {
-        starterGrid.innerHTML = "";
+    starterGrid.innerHTML = "";
 
-        regionStarters.forEach(function (starter) {
-            const card = document.createElement("div");
-            card.className = "starter-card";
+    regionStarters.forEach(function (starter) {
+        const card = document.createElement("div");
+        card.className = "starter-card";
 
-            const check = document.createElement("span");
-            check.className = "starter-check";
-            check.textContent = "✓";
+        const check = document.createElement("span");
+        check.className = "starter-check";
+        check.textContent = "✓";
 
-            const img = document.createElement("img");
+        const img = document.createElement("img");
+        img.src =
+            "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/" +
+            starter.id +
+            ".png";
+        img.alt = starter.name;
+        img.onerror = function () {
+            img.onerror = null;
             img.src =
-                `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${starter.id}.png`;
-            img.alt = starter.name;
-            img.onerror = function () {
-                img.onerror = null;
-                img.src =
-                    `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${starter.id}.png`;
-            };
+                "https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/" +
+                starter.id +
+                ".png";
+        };
 
-            const name = document.createElement("h3");
-            name.textContent = starter.name;
+        const name = document.createElement("h3");
+        name.textContent = starter.name;
 
-            const type = document.createElement("p");
-            type.textContent = starter.type;
+        const type = document.createElement("p");
+        type.textContent = starter.type;
 
-            card.appendChild(check);
-            card.appendChild(img);
-            card.appendChild(name);
-            card.appendChild(type);
+        card.appendChild(check);
+        card.appendChild(img);
+        card.appendChild(name);
+        card.appendChild(type);
 
-            card.addEventListener("click", function () {
-                document.querySelectorAll(".starter-card").forEach(function (item) {
-                    item.classList.remove("selected");
-                });
-
-                card.classList.add("selected");
-                selectedStarter = starter;
-                selectedStarterText.textContent = `Selected Starter: ${starter.name}`;
-                confirmStarterBtn.disabled = false;
+        card.addEventListener("click", function () {
+            document.querySelectorAll(".starter-card").forEach(function (item) {
+                item.classList.remove("selected");
             });
 
-            starterGrid.appendChild(card);
+            card.classList.add("selected");
+            selectedStarter = starter;
+            selectedStarterText.textContent = "Selected Starter: " + starter.name;
+            confirmStarterBtn.disabled = false;
         });
-    }
+
+        starterGrid.appendChild(card);
+    });
 
     if (backBtn) {
         backBtn.addEventListener("click", function () {
@@ -127,6 +123,4 @@ document.addEventListener("DOMContentLoaded", function () {
         localStorage.setItem("selectedStarter", JSON.stringify(selectedStarter));
         window.location.href = "pokedex.html";
     });
-
-    renderStarters();
 });
