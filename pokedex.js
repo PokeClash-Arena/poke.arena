@@ -37,42 +37,86 @@ document.addEventListener("DOMContentLoaded", function () {
     dexMessage.innerHTML =
         `<strong>${starter.name}</strong> has been registered in your Pokédex!`;
 
-    function speakPokedexEntry(text) {
+    let voices = [];
+    let activeUtterance = null; // prevents garbage collection mid-speech
+
+    function loadVoices() {
+        if ("speechSynthesis" in window) {
+            voices = window.speechSynthesis.getVoices();
+        }
+    }
+
+    loadVoices();
+    if ("speechSynthesis" in window) {
+        window.speechSynthesis.onvoiceschanged = loadVoices;
+    }
+
+    function speakPokedexEntry(text, isUserClick) {
         if (!("speechSynthesis" in window)) {
+            speakBtn.textContent = "🔇 VOICE NOT SUPPORTED";
             return;
         }
 
-        window.speechSynthesis.cancel();
+        if (window.speechSynthesis.speaking) {
+            window.speechSynthesis.cancel();
+        }
 
         const utterance = new SpeechSynthesisUtterance(text);
+        activeUtterance = utterance;
         utterance.lang = "en-US";
         utterance.rate = 1.0;
         utterance.pitch = 1.05;
 
-        const voices = window.speechSynthesis.getVoices();
-        const preferredVoice = voices.find(v => v.lang.startsWith("en"));
+        const preferredVoice =
+            voices.find(v => v.lang.toLowerCase().startsWith("en")) || voices[0];
         if (preferredVoice) {
             utterance.voice = preferredVoice;
         }
 
-        window.speechSynthesis.speak(utterance);
+        utterance.onstart = function () {
+            speakBtn.textContent = "🔊 SPEAKING...";
+        };
+
+        utterance.onend = function () {
+            speakBtn.textContent = "🔊 PLAY VOICE";
+            activeUtterance = null;
+        };
+
+        utterance.onerror = function (event) {
+            activeUtterance = null;
+            if (event.error === "not-allowed" && !isUserClick) {
+                speakBtn.textContent = "🔊 TAP TO HEAR VOICE";
+            } else if (event.error !== "interrupted") {
+                speakBtn.textContent = "🔊 PLAY VOICE";
+                console.warn("Speech error:", event.error);
+            }
+        };
+
+        // Small delay after cancel() avoids Chromium's dropped-utterance bug
+        setTimeout(function () {
+            window.speechSynthesis.resume();
+            window.speechSynthesis.speak(utterance);
+        }, 60);
     }
 
-    // Speak automatically when the page opens
-    speakPokedexEntry(spokenText);
+    // Try auto-speak on load; if blocked, user can tap PLAY VOICE
+    speakPokedexEntry(spokenText, false);
 
-    // Replay button in case the browser blocks autoplay
     speakBtn.addEventListener("click", function () {
-        speakPokedexEntry(spokenText);
+        speakPokedexEntry(spokenText, true);
     });
 
     backToStartersBtn.addEventListener("click", function () {
-        window.speechSynthesis.cancel();
+        if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+        }
         window.location.href = "starters.html";
     });
 
     startJourneyBtn.addEventListener("click", function () {
-        window.speechSynthesis.cancel();
+        if ("speechSynthesis" in window) {
+            window.speechSynthesis.cancel();
+        }
         alert(`Ready to enter the ${selectedRegion} Arena with ${starter.name}!`);
     });
 });
