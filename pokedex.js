@@ -41,21 +41,6 @@ document.addEventListener("DOMContentLoaded", function () {
     let activeUtterance = null;
     let hasAutoSpoken = false;
 
-    function pickSmoothVoice(voiceList) {
-        if (!voiceList || !voiceList.length) {
-            return null;
-        }
-
-        // Prefer smoother Natural / Neural / Google / Siri voices when present
-        return (
-            voiceList.find(v => /natural|neural|aria|jenny|sonia|samantha|google us english|google uk english female/i.test(v.name)) ||
-            voiceList.find(v => v.lang.toLowerCase().startsWith("en-in")) ||
-            voiceList.find(v => v.lang.toLowerCase().startsWith("en-us")) ||
-            voiceList.find(v => v.lang.toLowerCase().startsWith("en")) ||
-            voiceList[0]
-        );
-    }
-
     function loadVoices() {
         if (!("speechSynthesis" in window)) {
             return;
@@ -63,7 +48,6 @@ document.addEventListener("DOMContentLoaded", function () {
 
         voices = window.speechSynthesis.getVoices();
 
-        // If voices arrived asynchronously and initial load hadn't spoken yet, try once
         if (voices.length && !hasAutoSpoken) {
             hasAutoSpoken = true;
             speakPokedexEntry(spokenText, false);
@@ -88,16 +72,14 @@ document.addEventListener("DOMContentLoaded", function () {
         const utterance = new SpeechSynthesisUtterance(text);
         activeUtterance = utterance;
 
-        const chosenVoice = pickSmoothVoice(voices);
-        if (chosenVoice) {
-            utterance.voice = chosenVoice;
-            utterance.lang = chosenVoice.lang || "en-US";
-        } else {
-            utterance.lang = "en-US";
+        const preferredVoice = voices.find(v => v.lang.toLowerCase().startsWith("en"));
+        if (preferredVoice) {
+            utterance.voice = preferredVoice;
         }
 
-        utterance.rate = 0.92;
-        utterance.pitch = 1.0;
+        utterance.lang = "en-US";
+        utterance.rate = 1.0;
+        utterance.pitch = 1.05;
 
         utterance.onstart = function () {
             speakBtn.textContent = "🔊 SPEAKING...";
@@ -145,6 +127,6 @@ document.addEventListener("DOMContentLoaded", function () {
         if ("speechSynthesis" in window) {
             window.speechSynthesis.cancel();
         }
-        alert(`Ready to enter the ${selectedRegion} Arena with ${starter.name}!`);
+        window.location.href = "avatar.html";
     });
 });
